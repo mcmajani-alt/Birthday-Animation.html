@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Happy Birthday — Take the Shot</title>
+<style>
+  /* ============================================================
+     SUNSET ROMANCE — golden-hour gradients, crimson heartbeat
+     All self-contained: HTML + inline CSS + inline JavaScript
+     ============================================================ */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --crimson: #D64161;
+    --coral: #C4544B;
+    --gold: #F5B56A;
+    --peach: #FBD9B4;
+    --plum: #3B2334;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    background: linear-gradient(180deg, #C4544B 0%, #E08A5D 35%, #F5B56A 65%, #FBD9B4 100%);
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ---------- Scene wrapper ---------- */
+  #scene {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  /* soft sun glow */
+  #sun {
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    left: 62%;
+    top: 12%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 236, 200, 0.85) 0%, rgba(255, 220, 160, 0.35) 45%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* distant hills */
+  #hills {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 14vh;
+    pointer-events: none;
+  }
+  #hills svg { display: block; width: 100%; height: 100%; }
+
+  /* floating ambient hearts */
+  .drifter {
+    position: absolute;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 18px;
+    animation: drift linear infinite;
+    pointer-events: none;
+  }
+  @keyframes drift {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+    8%   { opacity: 0.7; }
+    90%  { opacity: 0.7; }
+    100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ---------- Particle canvas ---------- */
+  #particles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 60;
+  }
+
+  /* ---------- Target heart ---------- */
+  #target-wrap {
+    position: absolute;
+    right: 12%;
+    top: 22%;
+    z-index: 20;
+  }
+  #target {
+    font-size: clamp(90px, 13vw, 190px);
+    line-height: 1;
+    filter: drop-shadow(0 10px 30px rgba(140, 25, 55, 0.45));
+    animation: heartbeat 1.4s ease-in-out infinite;
+    transition: opacity 0.6s ease;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    18%      { transform: scale(1.12); }
+    30%      { transform: scale(1); }
+    46%      { transform: scale(1.08); }
+    60%      { transform: scale(1); }
+  }
+
+  /* ---------- Bow group (drag target) ---------- */
+  #bow-area {
+    position: absolute;
+    left: 6%;
+    top: 50%;
+    width: 260px;
+    height: 420px;
+    transform: translateY(-50%);
+    z-index: 30;
+    touch-action: none;
+  }
+
+  #bow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 130px;
+    height: 320px;
+    pointer-events: none;
+  }
+  /* bow arc via border trick */
+  .bow-arc {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 90px;
+    height: 300px;
+    border: 9px solid #6B3A2A;
+    border-right: none;
+    border-radius: 50% 0 0 50%;
+    box-shadow: inset -4px 0 10px rgba(0,0,0,0.25), 2px 0 8px rgba(0,0,0,0.2);
+    background: linear-gradient(90deg, rgba(255,255,255,0.12), transparent);
+  }
+  /* bow grip */
+  .bow-grip {
+    position: absolute;
+    left: 86px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 12px;
+    height: 70px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #8a5038, #6B3A2A);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+  }
+  /* bowstring */
+  #string {
+    position: absolute;
+    left: 92px;
+    top: 10px;
+    width: 2px;
+    height: 300px;
+    background: linear-gradient(180deg, #e8e8e8, #ffffff, #e8e8e8);
+    transform-origin: top center;
+    transition: none;
+  }
+
+  /* ---------- Arrow ---------- */
+  #arrow {
+    position: absolute;
+    left: 110px;
+    top: 50%;
+    width: 110px;
+    height: 14px;
+    transform: translateY(-50%) rotate(-4deg);
+    pointer-events: none;
+    z-index: 35;
+  }
+  .arrow-shaft {
+    position: absolute;
+    left: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(180deg, #e9c89a, #b98a52);
+    border-radius: 2px;
+  }
+  .arrow-fletching {
+    position: absolute;
+    left: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 26px;
+    height: 18px;
+  }
+  .arrow-fletching::before, .arrow-fletching::after {
+    content: '';
+    position: absolute;
+    width: 22px;
+    height: 10px;
+    background: var(--crimson);
+    border-radius: 2px 2px 2px 8px;
+    transform-origin: left center;
+  }
+  .arrow-fletching::before { top: -1px; transform: rotate(-32deg); }
+  .arrow-fletching::after  { bottom: -1px; transform: rotate(32deg); }
+  .arrow-tip {
+    position: absolute;
+    right: -2px; top: 50%;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-left: 22px solid #9aa0a6;
+    filter: drop-shadow(1px 1px 2px rgba(0,0,0,0.3));
+  }
+
+  /* ---------- Aim guide (dotted trajectory) ---------- */
+  #guide {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 25;
+  }
+  #guide svg { width: 100%; height: 100%; }
+
+  /* ---------- Cues & UI ---------- */
+  #cue {
+    position: absolute;
+    left: 50%;
+    bottom: 9%;
+    transform: translateX(-50%);
+    text-align: center;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(120, 40, 40, 0.55);
+    z-index: 40;
+    transition: opacity 0.8s ease;
+  }
+  #cue h2 {
+    font-size: clamp(20px, 3vw, 30px);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  #cue p {
+    margin-top: 6px;
+    font-size: clamp(13px, 1.8vw, 16px);
+    opacity: 0.9;
+  }
+  .pulse-dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #fff;
+    margin-right: 8px;
+    vertical-align: -1px;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.9); }
+    50%      { opacity: 1; transform: scale(1.2); }
+  }
+
+  /* ---------- Finale overlay ---------- */
+  #finale {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 6vh;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.2s ease 0.8s;
+    z-index: 70;
+  }
+  #finale.show { opacity: 1; pointer-events: auto; }
+  #finale h1 {
+    font-family: 'Great Vibes', 'Brush Script MT', cursive;
+    font-size: clamp(52px, 9vw, 110px);
+    color: #FFE9CC;
+    text-shadow: 0 4px 24px rgba(120, 25, 55, 0.6), 0 0 60px rgba(245, 181, 106, 0.45);
+    transform: translateY(-24px) scale(0.95);
+    opacity: 0;
+    transition: transform 1.2s cubic-bezier(0.23, 1, 0.32, 1) 1.4s, opacity 1.2s ease 1.4s;
+  }
+  #finale.show h1 { transform: translateY(0) scale(1); opacity: 1; }
+  #finale .sub {
+    margin-top: 8px;
+    color: #fff;
+    font-size: clamp(15px, 2.2vw, 22px);
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 12px rgba(120, 40, 40, 0.6);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: transform 1s cubic-bezier(0.23, 1, 0.32, 1) 2.1s, opacity 1s ease 2.1s;
+  }
+  #finale.show .sub { opacity: 1; transform: translateY(0); }
+
+  /* ---------- Heart-shaped tree ---------- */
+  #tree-wrap {
+    position: absolute;
+    left: 50%;
+    bottom: -8vh;
+    transform: translateX(-50%);
+    width: clamp(340px, 52vw, 720px);
+    height: 74vh;
+    z-index: 65;
+    opacity: 0;
+    pointer-events: none;
+  }
+  #tree-wrap.show {
+    opacity: 1;
+    animation: treeGrow 1.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.9s both;
+  }
+  @keyframes treeGrow {
+    0%   { transform: translateX(-50%) scale(0.4); opacity: 0; }
+    100% { transform: translateX(-50%) scale(1); opacity: 1; }
+  }
+
+  .trunk {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 5.5%;
+    height: 34%;
+    background: linear-gradient(90deg, #4a2a1a, #6b3d26, #4a2a1a);
+    border-radius: 8px 8px 4px 4px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+  }
+  .branch {
+    position: absolute;
+    left: 50%;
+    bottom: 26%;
+    width: 36%;
+    height: 5px;
+    background: #5c3320;
+    border-radius: 4px;
+    transform-origin: left center;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+  }
+  .branch.left  { transform: rotate(38deg); margin-left: -36%; }
+  .branch.right { transform: rotate(-38deg); }
+
+  /* Heart-shaped foliage made of tiny hearts */
+  .leaf {
+    position: absolute;
+    color: var(--crimson);
+    font-size: var(--size, 26px);
+    opacity: 0;
+    transform: scale(0.4);
+    animation: bloom var(--dur, 1.1s) cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay, 0s) both;
+    filter: drop-shadow(0 3px 6px rgba(90, 10, 40, 0.3));
+    animation-delay: calc(var(--delay, 0s) + 1.6s);
+  }
+  @keyframes bloom {
+    0%   { opacity: 0; transform: scale(0.3) translateY(18px) rotate(-20deg); }
+    60%  { opacity: 1; }
+    100% { opacity: 1; transform: scale(1) translateY(0) rotate(var(--rot, 0deg)); }
+  }
+  @keyframes leafSway {
+    0%, 100% { transform: rotate(0deg); }
+    50%      { transform: rotate(var(--rot2, 6deg)); }
+  }
+
+  /* celebration confetti hearts */
+  .confetti {
+    position: absolute;
+    font-size: 20px;
+    pointer-events: none;
+    animation: confettiFall linear both;
+    z-index: 75;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+    10%  { opacity: 1; }
+    100% { transform: translateY(110vh) rotate(540deg); opacity: 0.85; }
+  }
+
+  /* ---------- Replay button ---------- */
+  #replay {
+    position: absolute;
+    left: 50%;
+    bottom: 6%;
+    transform: translateX(-50%) translateY(20px);
+    padding: 12px 34px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--crimson), #b22e4b);
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    box-shadow: 0 8px 24px rgba(180, 30, 70, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1) 3.2s,
+                opacity 0.8s ease 3.2s,
+                box-shadow 0.2s ease,
+                background 0.2s ease;
+    z-index: 80;
+  }
+  #finale.show ~ #replay, #replay.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+  #replay:hover { box-shadow: 0 10px 30px rgba(180, 30, 70, 0.6); transform: translateX(-50%) translateY(0) scale(1.05); }
+  #replay:active { transform: translateX(-50%) scale(0.97); }
+
+  /* hide finale elements pre-finale */
+  .finale-only { display: none; }
+
+  /* night-shift after the shot */
+  #night {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #2d1426 0%, #4a1e36 45%, #8a3a4e 80%, #d88a6a 100%);
+    opacity: 0;
+    transition: opacity 2.2s ease;
+    z-index: 5;
+    pointer-events: none;
+  }
+  #scene.night #night { opacity: 1; }
+
+  .stars {
+    position: absolute;
+    inset: 0 0 40% 0;
+    z-index: 6;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 2.6s ease 0.4s;
+  }
+  #scene.night .stars { opacity: 1; }
+  .star {
+    position: absolute;
+    width: 3px; height: 3px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+    animation: twinkle 2.6s ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.25; transform: scale(0.85); }
+    50%      { opacity: 1; transform: scale(1.15); }
+  }
+</style>
+</head>
+<body>
+<div id="scene">
+  <!-- Night gradient revealed after the shot -->
+  <div id="night"></div>
+  <div class="stars" id="stars"></div>
+  <div id="sun"></div>
+
+  <!-- Particle burst canvas -->
+  <canvas id="particles"></canvas>
+
+  <!-- Aim guide -->
+  <div id="guide"><svg></svg></div>
+
+  <!-- Target heart -->
+  <div id="target-wrap"><div id="target">&#10084;&#65039;</div></div>
+
+  <!-- Bow + arrow -->
+  <div id="bow-area">
+    <div id="bow">
+      <div class="bow-arc"></div>
+      <div class="bow-grip"></div>
+      <div id="string"></div>
+    </div>
+    <div id="arrow">
+      <div class="arrow-fletching"></div>
+      <div class="arrow-shaft"></div>
+      <div class="arrow-tip"></div>
+    </div>
+  </div>
+
+  <!-- Hills -->
+  <div id="hills">
+    <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <path d="M0,160 L0,90 C180,30 360,60 540,80 C720,100 900,40 1080,60 C1240,78 1360,100 1440,90 L1440,160 Z" fill="rgba(92,42,52,0.85)"/>
+      <path d="M0,160 L0,120 C220,70 420,110 640,105 C860,100 1040,65 1240,95 C1340,110 1400,115 1440,110 L1440,160 Z" fill="rgba(66,30,42,0.95)"/>
+    </svg>
+  </div>
+
+  <!-- Floating ambient hearts -->
+  <div id="drifters"></div>
+
+  <!-- Instruction cue -->
+  <div id="cue">
+    <h2><span class="pulse-dot"></span>Draw the bow&#8230; and let your love fly.</h2>
+    <p>Pull the arrow back, aim at the heart, release.</p>
+  </div>
+
+  <!-- Finale -->
+  <div id="finale">
+    <h1>Happy Birthday!</h1>
+    <div class="sub">One shot. All my heart. &#10084;</div>
+  </div>
+  <div id="tree-wrap">
+    <div class="branch left"></div>
+    <div class="branch right"></div>
+    <div class="trunk"></div>
+  </div>
+  <button id="replay">Play Again &#8594;</button>
+</div>
+
+<script>
+/* ============================================================
+   BOW MECHANICS + ARROW FLIGHT + PARTICLE BURST + TREE FINALE
+   ============================================================ */
+(() => {
+  const scene      = document.getElementById('scene');
+  const bowArea    = document.getElementById('bow-area');
+  const arrow      = document.getElementById('arrow');
+  const stringEl   = document.getElementById('string');
+  const targetEl   = document.getElementById('target');
+  const targetWrap = document.getElementById('target-wrap');
+  const canvas     = document.getElementById('particles');
+  const ctx        = canvas.getContext('2d');
+  const guideSvg   = document.querySelector('#guide svg');
+  const cue        = document.getElementById('cue');
+  const finale     = document.getElementById('finale');
+  const treeWrap   = document.getElementById('tree-wrap');
+  const replayBtn  = document.getElementById('replay');
+  const starsBox   = document.getElementById('stars');
+  const drifters   = document.getElementById('drifters');
+
+  /* ---------- State (declared first to avoid TDZ in handlers) ---------- */
+  let state = 'aiming'; // aiming | flying | bursting | finale
+  let dragStart = null;
+  let dragDelta = { x: 0, y: 0 };
+  let arrowPos = { x: 0, y: 0 };
+  let arrowAngle = -4;
+  let power = 0; // 0..1
+  let W, H;
+
+  /* ---------- Resize handling ---------- */
+  function resize() {
+    W = canvas.width  = window.innerWidth  * devicePixelRatio;
+    H = canvas.height = window.innerHeight * devicePixelRatio;
+    canvas.style.width  = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    positionArrow();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* ---------- Stars ---------- */
+  (function makeStars() {
+    for (let i = 0; i < 46; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.top  = Math.random() * 55 + '%';
+      s.style.animationDelay = (Math.random() * 3).toFixed(2) + 's';
+      const sz = 2 + Math.random() * 3;
+      s.style.width = s.style.height = sz + 'px';
+      starsBox.appendChild(s);
+    }
+  })();
+
+  /* ---------- Ambient drifting hearts ---------- */
+  (function makeDrifters() {
+    const emojis = ['♥', '♡', '❤'];
+    for (let i = 0; i < 9; i++) {
+      const d = document.createElement('div');
+      d.className = 'drifter';
+      d.textContent = emojis[i % 3];
+      d.style.left = (4 + Math.random() * 92) + '%';
+      d.style.bottom = '-40px';
+      d.style.fontSize = (12 + Math.random() * 16) + 'px';
+      d.style.animationDuration = (14 + Math.random() * 18) + 's';
+      d.style.animationDelay = (Math.random() * 20) + 's';
+      drifters.appendChild(d);
+    }
+  })();
+
+  /* ---------- Geometry helpers ---------- */
+  function bowCenter() {
+    const r = bowArea.getBoundingClientRect();
+    return { x: r.left + r.width * 0.46, y: r.top + r.height * 0.5 };
+  }
+  function targetCenter() {
+    const r = targetEl.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height * 0.42 };
+  }
+
+  function positionArrow() {
+    if (state !== 'aiming') return;
+    const c = bowCenter();
+    arrow.style.left = (c.x + 16) + 'px';
+    arrow.style.top  = (c.y) + 'px';
+    arrow.style.transform = `translateY(-50%) rotate(${arrowAngle}deg)`;
+    stringEl.style.transform = '';
+    stringEl.style.left = '92px';
+    stringEl.style.top  = '10px';
+    stringEl.style.height = '300px';
+  }
+
+  /* ---------- Drag: pull the bow ---------- */
+  function pointerPos(e) {
+    const ev = e.touches ? e.touches[0] : e;
+    return { x: ev.clientX, y: ev.clientY };
+  }
+
+  function onDown(e) {
+    if (state !== 'aiming') return;
+    e.preventDefault();
+    dragStart = pointerPos(e);
+    dragDelta = { x: 0, y: 0 };
+    bowArea.style.cursor = 'grabbing';
+  }
+
+  function onMove(e) {
+    if (!dragStart || state !== 'aiming') return;
+    e.preventDefault();
+    const p = pointerPos(e);
+    // Pull = distance dragged toward left/back
+    dragDelta.x = dragStart.x - p.x;
+    dragDelta.y = dragStart.y - p.y;
+    power = Math.min(1, Math.hypot(dragDelta.x, dragDelta.y) / 220);
+
+    // Angle bowstring / arrow toward aim direction (drag start -> current pointer)
+    const c = bowCenter();
+    const aimX = dragStart.x - p.x;
+    const aimY = p.y - dragStart.y; // inverted: dragging down aims up
+    arrowAngle = Math.atan2(-aimY, aimX) * (180 / Math.PI);
+    arrowAngle = Math.max(-75, Math.min(10, arrowAngle));
+
+    const r = bowArea.getBoundingClientRect();
+    arrow.style.left = (c.x + 16 + dragDelta.x * 0.55) + 'px';
+    arrow.style.top  = (c.y + dragDelta.y * 0.55) + 'px';
+    arrow.style.transform = `translateY(-50%) rotate(${arrowAngle}deg)`;
+
+    // Bowstring stretches: rotate & skew from grip toward pull point
+    const stretch = Math.min(42, Math.hypot(dragDelta.x, dragDelta.y) * 0.22);
+    const strAngle = Math.atan2(dragDelta.y, -dragDelta.x || 1) * (180 / Math.PI);
+    stringEl.style.transformOrigin = 'top center';
+    stringEl.style.transform = `rotate(${strAngle + 90}deg) translateX(${-stretch}px)`;
+
+    drawGuide(c, arrowAngle);
+  }
+
+  function onUp(e) {
+    if (!dragStart || state !== 'aiming') return;
+    const released = Math.hypot(dragDelta.x, dragDelta.y) > 26;
+    dragStart = null;
+    bowArea.style.cursor = 'default';
+    if (released && power > 0.12) fire();
+    else resetAim();
+  }
+
+  window.addEventListener('mousedown', onDown);
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+  window.addEventListener('touchstart', onDown, { passive: false });
+  window.addEventListener('touchmove', onMove, { passive: false });
+  window.addEventListener('touchend', onUp);
+
+  /* ---------- Aim guide (dotted line) ---------- */
+  function drawGuide(from, angleDeg) {
+    if (power < 0.08) { guideSvg.innerHTML = ''; return; }
+    const rad = (angleDeg * Math.PI) / 180;
+    const len = 90 + power * 380;
+    const ex = from.x + Math.cos(rad) * len;
+    const ey = from.y - Math.sin(rad) * len;
+    guideSvg.innerHTML =
+      `<line x1="${from.x}" y1="${from.y}" x2="${ex}" y2="${ey}"
+        stroke="rgba(255,255,255,0.85)" stroke-width="2.5"
+        stroke-dasharray="3 9" stroke-linecap="round"/>
+       <circle cx="${ex}" cy="${ey}" r="5" fill="rgba(255,255,255,0.9)"/>`;
+  }
+
+  function resetAim() {
+    power = 0;
+    arrowAngle = -4;
+    guideSvg.innerHTML = '';
+    positionArrow();
+  }
+
+  /* ---------- Fire! ---------- */
+  function fire() {
+    state = 'flying';
+    guideSvg.innerHTML = '';
+    cue.style.opacity = '0';
+    stringEl.style.transform = '';
+    stringEl.style.left = '92px';
+    stringEl.style.top  = '10px';
+    stringEl.style.height = '300px';
+
+    const from = bowCenter();
+    const to = targetCenter();
+    const rad = (arrowAngle * Math.PI) / 180;
+    const speed = 16 + power * 30; // px per frame at ~60fps
+
+    arrowPos = { x: from.x, y: from.y };
+    let t = 0;
+    const flightFrames = Math.hypot(to.x - from.x, to.y - from.y) / speed;
+
+    (function fly() {
+      t += 1;
+      const progress = Math.min(t / flightFrames, 1);
+      // Parabolic arc toward target
+      const bx = from.x + (to.x - from.x) * progress;
+      const arcPeak = 120 + power * 140;
+      const by = from.y + (to.y - from.y) * progress - arcPeak * Math.sin(progress * Math.PI);
+      arrowPos = { x: bx, y: by };
+
+      // Slight angle drift along arc
+      const lookAhead = Math.min(progress + 0.06, 1);
+      const ax = from.x + (to.x - from.x) * lookAhead;
+      const ay = from.y + (to.y - from.y) * lookAhead - arcPeak * Math.sin(lookAhead * Math.PI);
+      const ang = Math.atan2(-(ay - by), ax - bx) * (180 / Math.PI);
+      arrow.style.left = bx + 'px';
+      arrow.style.top  = by + 'px';
+      arrow.style.transform = `translateY(-50%) translateX(-50%) rotate(${ang}deg)`;
+
+      if (progress < 1 && !hitCheck()) {
+        requestAnimationFrame(fly);
+      } else {
+        impact();
+      }
+    })();
+  }
+
+  function hitCheck() {
+    const r = targetEl.getBoundingClientRect();
+    const pad = r.width * 0.32;
+    return (arrowPos.x > r.left - pad && arrowPos.x < r.right + pad &&
+            arrowPos.y > r.top - pad && arrowPos.y < r.bottom + pad);
+  }
+
+  /* ---------- Impact: flash, burst, finale ---------- */
+  function impact() {
+    state = 'bursting';
+    arrow.style.transition = 'opacity 0.25s ease';
+    arrow.style.opacity = '0';
+    targetEl.style.animation = 'none';
+
+    // Quick flash at heart
+    flash(targetCenter());
+
+    // Night scene slides in
+    scene.classList.add('night');
+
+    // Heart particle burst
+    burst(targetCenter(), 36);
+
+    // Slight screen shake
+    shakeScreen();
+
+    setTimeout(() => {
+      state = 'finale';
+      finale.classList.add('show');
+      treeWrap.classList.add('show');
+      growHeartTree();
+      confettiRain();
+      replayBtn.classList.add('show');
+    }, 1500);
+  }
+
+  function flash(pt) {
+    const div = document.createElement('div');
+    div.style.cssText = `
+      position: fixed; left: ${pt.x}px; top: ${pt.y}px;
+      width: 10px; height: 10px; margin: -60px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,220,160,0.6) 35%, transparent 70%);
+      transform: scale(0); animation: flashGrow 0.8s ease-out forwards;
+      pointer-events: none; z-index: 62;`;
+    document.body.appendChild(div);
+    div.addEventListener('animationend', () => div.remove());
+  }
+  const flashStyle = document.createElement('style');
+  flashStyle.textContent = `
+    @keyframes flashGrow {
+      0%   { transform: scale(0); opacity: 1; }
+      50%  { transform: scale(22); opacity: 1; }
+      100% { transform: scale(30); opacity: 0; }
+    }`;
+  document.head.appendChild(flashStyle);
+
+  function shakeScreen() {
+    let f = 0;
+    const id = setInterval(() => {
+      f++;
+      const x = (Math.random() - 0.5) * (10 - f);
+      const y = (Math.random() - 0.5) * (10 - f);
+      scene.style.transform = `translate(${x}px, ${y}px)`;
+      if (f > 12) { clearInterval(id); scene.style.transform = ''; }
+    }, 24);
+  }
+
+  /* ---------- Canvas heart particles ---------- */
+  const particles = [];
+  const heartColors = ['#D64161', '#E8657f', '#F28BA5', '#FFB3C1', '#ffffff', '#F5B56A'];
+
+  function heartPath(c, x, y, s) {
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    c.beginPath();
+    c.moveTo(0, 5);
+    c.bezierCurveTo(0, 2, -5, -1, -10, -1);
+    c.bezierCurveTo(-16, -1, -16, 7, -16, 7);
+    c.bezierCurveTo(-16, 12, -9, 17, 0, 24);
+    c.bezierCurveTo(9, 17, 16, 12, 16, 7);
+    c.bezierCurveTo(16, 7, 16, -1, 10, -1);
+    c.bezierCurveTo(5, -1, 0, 2, 0, 5);
+    c.closePath();
+    c.restore();
+  }
+
+  function burst(pt, count) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 3 + Math.random() * 11;
+      particles.push({
+        x: pt.x, y: pt.y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 3,
+        size: 8 + Math.random() * 18,
+        rot: (Math.random() - 0.5) * 0.8,
+        rotV: (Math.random() - 0.5) * 0.08,
+        life: 1,
+        decay: 0.006 + Math.random() * 0.008,
+        color: heartColors[Math.floor(Math.random() * heartColors.length)]
+      });
+    }
+    if (!animating) animParticles();
+  }
+
+  let animating = false;
+  function animParticles() {
+    animating = true;
+    ctx.clearRect(0, 0, W / devicePixelRatio, H / devicePixelRatio);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.vy += 0.22;            // gravity
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.995;           // air drag
+      p.rot += p.rotV;
+      p.life -= p.decay;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, p.life * 1.6);
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = 'rgba(255, 150, 170, 0.75)';
+      ctx.shadowBlur = 14;
+      heartPath(ctx, p.x, p.y, p.size / 24);
+      ctx.fill();
+      ctx.restore();
+    }
+    if (particles.length > 0) requestAnimationFrame(animParticles);
+    else { animating = false; ctx.clearRect(0, 0, W / devicePixelRatio, H / devicePixelRatio); }
+  }
+
+  /* ---------- Heart-shaped tree ---------- */
+  function growHeartTree() {
+    // Build a heart-shaped foliage from small hearts
+    // Heart parametric curve, scaled to tree crown area
+    const count = 64;
+    const crown = { w: treeWrap.clientWidth, h: treeWrap.clientHeight * 0.72 };
+    const cx = crown.w / 2;
+    const cy = crown.h * 0.58;
+    const sx = crown.w * 0.42;
+    const sy = crown.h * 0.4;
+
+    for (let i = 0; i < count; i++) {
+      const t = (i / count) * Math.PI * 2;
+      // heart curve: (16 sin^3 t, 13 cos t - 5 cos 2t - 2 cos 3t - cos 4t)
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      // scatter slightly for fullness, plus inner fill
+      const fill = 0.55 + Math.random() * 0.45;
+      const px = cx + hx * (sx / 16) * fill;
+      const py = cy + hy * (sy / 16) * fill;
+
+      const leaf = document.createElement('div');
+      leaf.className = 'leaf';
+      leaf.textContent = '\u2764';
+      const size = 14 + Math.random() * 26;
+      leaf.style.setProperty('--size', size + 'px');
+      leaf.style.setProperty('--rot', ((Math.random() - 0.5) * 40) + 'deg');
+      // stagger delay: outer ring first, then inward bloom, wave across angle
+      const delay = (0.02 + Math.random() * 0.06) * (1 - fill) + (i / count) * 1.6;
+      leaf.style.setProperty('--delay', delay.toFixed(2) + 's');
+      leaf.style.left = px + 'px';
+      leaf.style.top  = py + 'px';
+      leaf.style.zIndex = Math.round(fill * 10);
+      // subtle ongoing sway
+      leaf.style.animation += `, leafSway ${3 + Math.random() * 2.5}s ease-in-out ${2.4 + Math.random()}s infinite`;
+      leaf.style.setProperty('--rot2', ((Math.random() - 0.5) * 12) + 'deg');
+      treeWrap.appendChild(leaf);
+    }
+  }
+
+  /* ---------- Confetti hearts ---------- */
+  function confettiRain() {
+    const emojis = ['\u2764', '\ud83d\udc96', '\u2665', '\ud83c\udf89', '\u2728'];
+    for (let i = 0; i < 34; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      c.style.left = Math.random() * 100 + '%';
+      c.style.top = '-40px';
+      c.style.fontSize = (14 + Math.random() * 18) + 'px';
+      c.style.animationDuration = (3.5 + Math.random() * 4) + 's';
+      c.style.animationDelay = (Math.random() * 2.6) + 's';
+      c.style.color = ['#D64161', '#FFB3C1', '#F5B56A', '#fff'][Math.floor(Math.random() * 4)];
+      document.body.appendChild(c);
+      c.addEventListener('animationend', () => c.remove());
+    }
+  }
+
+  /* ---------- Replay ---------- */
+  replayBtn.addEventListener('click', () => {
+    location.reload();
+  });
+
+  /* initial placement */
+  positionArrow();
+})();
+</script>
+</body>
+</html>

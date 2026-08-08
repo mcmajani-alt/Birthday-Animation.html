@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Happy Birthday — Take the Shot</title>
+
+<!-- Google Fonts: romantic script + soft rounded sans -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
+
+<!-- Stylesheet (separate file) -->
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="scene">
+  <!-- Night gradient revealed after the shot -->
+  <div id="night"></div>
+  <div class="stars" id="stars"></div>
+  <div id="sun"></div>
+
+  <!-- Particle burst canvas -->
+  <canvas id="particles"></canvas>
+
+  <!-- Aim guide -->
+  <div id="guide"><svg></svg></div>
+
+  <!-- Target heart -->
+  <div id="target-wrap"><div id="target">&#10084;&#65039;</div></div>
+
+  <!-- Bow + arrow -->
+  <div id="bow-area">
+    <div id="bow">
+      <div class="bow-arc"></div>
+      <div class="bow-grip"></div>
+      <div id="string"></div>
+    </div>
+    <div id="arrow">
+      <div class="arrow-fletching"></div>
+      <div class="arrow-shaft"></div>
+      <div class="arrow-tip"></div>
+    </div>
+  </div>
+
+  <!-- Hills -->
+  <div id="hills">
+    <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <path d="M0,160 L0,90 C180,30 360,60 540,80 C720,100 900,40 1080,60 C1240,78 1360,100 1440,90 L1440,160 Z" fill="rgba(92,42,52,0.85)"/>
+      <path d="M0,160 L0,120 C220,70 420,110 640,105 C860,100 1040,65 1240,95 C1340,110 1400,115 1440,110 L1440,160 Z" fill="rgba(66,30,42,0.95)"/>
+    </svg>
+  </div>
+
+  <!-- Floating ambient hearts -->
+  <div id="drifters"></div>
+
+  <!-- Instruction cue -->
+  <div id="cue">
+    <h2><span class="pulse-dot"></span>Draw the bow&#8230; and let your love fly.</h2>
+    <p>Pull the arrow back, aim at the heart, release.</p>
+  </div>
+
+  <!-- Finale -->
+  <div id="finale">
+    <h1>Happy Birthday!</h1>
+    <div class="sub">To ALICIA. &#10084;</div>
+  </div>
+  <div id="tree-wrap">
+    <!-- Pure-CSS heart tree: sway wrapper > canopy + trunk -->
+    <div class="heart-tree">
+      <div class="canopy"><div class="core"></div></div>
+      <div class="trunk"></div>
+    </div>
+  </div>
+  <button id="replay">Play Again &#8594;</button>
+</div>
+
+<!-- Script (separate file) -->
+<script src="script.js"></script>
+</body>
+</html>
